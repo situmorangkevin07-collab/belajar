@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>English Vocabulary Learning</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: #fff;
+            width: 100%;
+            max-width: 600px;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 70px;
+            padding: 10px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            resize: none;
+        }
+
+        button {
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .result {
+            margin-top: 20px;
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📚 English Vocabulary Learning</h2>
+
+    <textarea id="wordInput" placeholder="Masukkan kosakata (contoh: friendship)"></textarea>
+    <button onclick="learnWord()">Pelajari Kata</button>
+
+    <div class="result" id="result">
+        Hasil akan muncul di sini...
+    </div>
+</div>
+
+<script>
+    const API_KEY = "ISI_API_KEY_OPENAI_KAMU_DI_SINI";
+
+    async function learnWord() {
+        const word = document.getElementById("wordInput").value;
+        const resultDiv = document.getElementById("result");
+
+        if (word.trim() === "") {
+            resultDiv.innerText = "Masukkan kosakata terlebih dahulu.";
+            return;
+        }
+
+        resultDiv.innerText = "Sedang mempelajari kosakata...";
+
+        try {
+            const response = await fetch("https://api.openai.com/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "gpt-4o-mini",
+                    messages: [
+                        {
+                            role: "system",
+                            content: "Kamu adalah guru Bahasa Inggris. Jelaskan kosakata dengan arti, contoh kalimat, dan sinonim secara singkat dan jelas."
+                        },
+                        {
+                            role: "user",
+                            content: `Jelaskan kosakata ini: ${word}`
+                        }
+                    ],
+                    temperature: 0.7
+                })
+            });
+
+            const data = await response.json();
+            resultDiv.innerText = data.choices[0].message.content;
+
+        } catch (error) {
+            resultDiv.innerText = "Terjadi kesalahan. Periksa API Key atau koneksi.";
+        }
+    }
+</script>
+
+</body>
+</html>
